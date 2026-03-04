@@ -13,4 +13,5 @@ export type Order = {
   totalPrice: number;
   status: "paid" | "shipped" | "delivered" | "cancelled";
   paymentDate: string;
+  createdAt:string
 };

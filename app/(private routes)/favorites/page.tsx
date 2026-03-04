@@ -74,7 +74,7 @@ export default function FavoritesPage() {
                   className="relative aspect-square overflow-hidden group"
                 >
                   <Image
-                    src={product.image}
+                    src={`/img/${product.name}.webp`}
                     alt={product.name}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

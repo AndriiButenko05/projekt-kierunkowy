@@ -31,7 +31,7 @@ export async function proxy(request: NextRequest) {
           }
         }
       } catch (error) {
-        console.error("Помилка оновлення сесії в middleware:", error);
+        console.error("Error middleware:", error);
       }
     }
     if (isPublicRoute) {

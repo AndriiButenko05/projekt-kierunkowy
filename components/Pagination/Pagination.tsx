@@ -18,9 +18,8 @@ export default function Pagination({
       forcePage={currentPage - 1}
       nextLabel="→"
       previousLabel="←"
-      containerClassName="flex justify-center items-center gap-3 mt-10 select-none"
-      pageClassName="flex items-center justify-center w-10 h-10 rounded-xl
-               "
+      containerClassName="flex justify-center items-center gap-3 mt-10 select-none hover:cursor-pointer"
+      pageClassName="flex items-center justify-center w-10 h-10 rounded-xl"
       activeClassName="!bg-red-500 !border-red-500 shadow-lg"
       renderOnZeroPageCount={null}
     />

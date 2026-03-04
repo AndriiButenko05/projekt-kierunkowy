@@ -1,45 +1,37 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { createOrderNext } from "@/lib/api/orders";
 import { useShopStore } from "@/lib/api/store/useShopStore";
 import { useRouter } from "next/navigation";
-
-interface CartItem {
-  _id: string;
-  name: string;
-  price: number;
-  quantity?: number;
-  image?: string;
-}
-
+import { useAuthStore } from "@/lib/store/authStore";
 export default function Checkout() {
   const router = useRouter();
   const cart = useShopStore((state) => state.cart);
   const clearCart = useShopStore((state) => state.clearCart);
-
+  const { user } = useAuthStore();
   const [success, setSuccess] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
-
   const [fullName, setFullName] = useState("");
   const [cardNumber, setCardNumber] = useState("");
   const [expiry, setExpiry] = useState("");
   const [cvc, setCvc] = useState("");
-
   const [errors, setErrors] = useState<{
     fullName?: string;
     cardNumber?: string;
     expiry?: string;
     cvc?: string;
   }>({});
-
+  useEffect(() => {
+    if (!user) {
+      router.push("/sign-in");
+    }
+  }, [user, router]);
   const showToast = (message: string) => {
     setToastMessage(message);
     setTimeout(() => setToastMessage(""), 2000);
   };
-
-  // Validation
   const validateFullName = (value: string) =>
     value.trim() ? "" : "Please enter your name.";
   const validateCardNumber = (value: string) => {
@@ -76,8 +68,6 @@ export default function Checkout() {
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
-
-  // Input masks
   const handleCardNumberChange = (val: string) => {
     const digits = val.replace(/\D/g, "");
     const grouped = digits.replace(/(.{4})/g, "$1 ").trim();
@@ -87,7 +77,6 @@ export default function Checkout() {
       cardNumber: validateCardNumber(grouped) || undefined,
     }));
   };
-
   const handleExpiryChange = (val: string) => {
     const digits = val.replace(/\D/g, "");
     let formatted = digits;
@@ -100,13 +89,11 @@ export default function Checkout() {
       : "Invalid format.";
     setErrors((prev) => ({ ...prev, expiry: err || undefined }));
   };
-
   const handleCvcChange = (val: string) => {
     const digits = val.replace(/\D/g, "").slice(0, 3);
     setCvc(digits);
     setErrors((prev) => ({ ...prev, cvc: validateCvc(digits) || undefined }));
   };
-
   const handleNameChange = (val: string) => {
     setFullName(val);
     setErrors((prev) => ({
@@ -114,22 +101,23 @@ export default function Checkout() {
       fullName: validateFullName(val) || undefined,
     }));
   };
-
   const isFormValid = useMemo(
     () =>
       !validateFullName(fullName) &&
       !validateCardNumber(cardNumber) &&
       !validateExpiry(expiry) &&
       !validateCvc(cvc),
-    [fullName, cardNumber, expiry, cvc]
+    [fullName, cardNumber, expiry, cvc],
   );
 
   const handlePayment = async (e: React.FormEvent) => {
     e.preventDefault();
+
     if (!cart || cart.length === 0) {
       alert("Cart is empty!");
       return;
     }
+
     if (!validateAll()) {
       showToast("Please fix the errors.");
       return;
@@ -146,23 +134,21 @@ export default function Checkout() {
 
       const totalPrice = cart.reduce(
         (sum, item) => sum + item.price * (item.quantity || 1),
-        0
+        0,
       );
-
       await createOrderNext(orderItems, totalPrice);
-
       clearCart();
       setSuccess(true);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
-      console.error(
-        "Error creating order:",
-        error.response?.data || error.message || error
-      );
-      showToast("Please sign in to continue");
-      setTimeout(() => router.push("/sign-in"), 2000);
+      const errorMessage =
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        "Payment failed. Please try again.";
+
+      showToast(errorMessage);
     }
   };
-
   if (success) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
@@ -183,7 +169,6 @@ export default function Checkout() {
       </div>
     );
   }
-
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
       <form
@@ -211,6 +196,7 @@ export default function Checkout() {
           Card Number
         </label>
         <input
+          maxLength={19}
           type="text"
           placeholder="1234 5678 9012 3456"
           value={cardNumber}
@@ -268,7 +254,6 @@ export default function Checkout() {
         >
           Pay
         </button>
-
         {toastMessage && (
           <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-red-600 text-white py-2 px-4 rounded-lg shadow-lg">
             {toastMessage}

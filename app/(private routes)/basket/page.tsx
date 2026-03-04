@@ -1,31 +1,45 @@
-//app/(private route)/basket/page.tsx
-
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useShopStore } from "@/lib/api/store/useShopStore";
+import { useAuthStore } from "@/lib/store/authStore";
 import Image from "next/image";
 import Link from "next/link";
 import { Trash2, ShoppingCart, Plus, Minus, ArrowRight } from "lucide-react";
 
 export default function CartPage() {
+  const router = useRouter();
+  const { user } = useAuthStore();
+  const [toastMessage, setToastMessage] = useState("");
   const cart = useShopStore((state) => state.cart);
   const removeFromCart = useShopStore((state) => state.removeFromCart);
   const updateCartQuantity = useShopStore((state) => state.updateCartQuantity);
   const clearCart = useShopStore((state) => state.clearCart);
   const getCartTotal = useShopStore((state) => state.getCartTotal);
-
   const subtotal = getCartTotal();
   const shipping = 0;
   const total = subtotal + shipping;
-
   const handleQuantityChange = (productId: string, newQuantity: number) => {
     if (newQuantity < 1) return;
     updateCartQuantity(productId, newQuantity);
   };
+  const showToast = (message: string) => {
+    setToastMessage(message);
+    setTimeout(() => setToastMessage(""), 3000);
+  };
+  const handleProceedToCheckout = () => {
+    if (!user) {
+      showToast("You need to have an account to proceed to checkout.");
+      setTimeout(() => router.push("/sign-in"), 2000);
+    } else {
+      router.push("/basket/check-out");
+    }
+  };
 
   return (
     <section className="min-h-screen bg-gradient-to-r from-[#f3f3f3] to-[#e5e5e5] py-16">
-      <div className="container mx-auto px-4 max-w-7xl">
+      <div className="container mx-auto px-4 max-w-7xl relative">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold text-gray-800 flex items-center gap-3">
@@ -81,7 +95,7 @@ export default function CartPage() {
                     className="relative w-full sm:w-24 h-40 sm:h-24 rounded-lg overflow-hidden flex-shrink-0"
                   >
                     <Image
-                      src={item.image}
+                      src={`/img/${item.name}.webp`}
                       alt={item.name}
                       fill
                       sizes="(max-width: 640px) 100vw, 96px"
@@ -200,13 +214,13 @@ export default function CartPage() {
                   <span className="text-red-500">£{total.toFixed(2)}</span>
                 </div>
 
-                <Link
-                  href="/basket/check-out"
+                <button
+                  onClick={handleProceedToCheckout}
                   className="flex items-center justify-center gap-2 w-full bg-red-500 text-white py-3 rounded-lg hover:bg-red-600 transition shadow-md hover:shadow-lg font-semibold"
                 >
                   Proceed to Checkout
                   <ArrowRight size={20} />
-                </Link>
+                </button>
 
                 <Link
                   href="/products"
@@ -251,6 +265,11 @@ export default function CartPage() {
                 </div>
               </div>
             </div>
+          </div>
+        )}
+        {toastMessage && (
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-red-600 text-white py-3 px-6 rounded-lg shadow-xl z-50 font-medium">
+            {toastMessage}
           </div>
         )}
       </div>

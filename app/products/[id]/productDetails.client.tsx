@@ -56,7 +56,7 @@ function ProductContent({ productId }: { productId: string }) {
       <div className="w-full max-w-5xl bg-white shadow-xl rounded-2xl flex flex-col md:flex-row overflow-hidden">
         <div className="relative w-full h-64 sm:h-80 md:h-auto md:w-1/2">
           <Image
-            src={product.image}
+            src={`/img/${product.name}.webp`}
             alt={product.name}
             fill
             className="object-cover"
@@ -77,24 +77,6 @@ function ProductContent({ productId }: { productId: string }) {
                 £{product.price}
               </p>
             </div>
-
-            {/* <div className="mb-6">
-              <label
-                htmlFor="quantity"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                Quantity
-              </label>
-              <input
-                id="quantity"
-                type="number"
-                min={1}
-                value={quantity}
-                onChange={(e) => setQuantity(Number(e.target.value))}
-                className="w-24 px-3 py-2 border border-gray-300 rounded-lg 
-                  focus:outline-none focus:ring-2 focus:ring-red-500"
-              />
-            </div> */}
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4">

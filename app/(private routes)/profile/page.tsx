@@ -99,7 +99,7 @@ export default function UserProfile() {
                   onClick={() => router.push(`/products/${item.productId}`)}
                 >
                   <Image
-                    src={item.image || "/img/default-product.png"}
+                    src={`/img/${item.name}.webp`}
                     alt={item.name}
                     width={80}
                     height={80}
@@ -118,7 +118,7 @@ export default function UserProfile() {
                 <p className="font-semibold text-gray-900">
                   Total: ${order.totalPrice.toFixed(2)}
                 </p>
-                <p>Paid: {new Date(order.paymentDate).toLocaleDateString()}</p>
+                <p>Paid: {new Date(order.createdAt).toLocaleDateString()}</p>
               </div>
             </li>
           ))}

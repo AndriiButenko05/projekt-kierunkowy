@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { api } from "../api";
-
 import { isAxiosError } from "axios";
 
 export async function GET(request: NextRequest) {
@@ -8,15 +7,17 @@ export async function GET(request: NextRequest) {
     const search = request.nextUrl.searchParams.get("search") ?? "";
     const page = Number(request.nextUrl.searchParams.get("page") ?? 1);
     const rawCategory = request.nextUrl.searchParams.get("category") ?? "";
-    const category = rawCategory === "All" ? "" : rawCategory;
+    const category = rawCategory.toLowerCase() === "all" ? "" : rawCategory;
+
     const sortBy = request.nextUrl.searchParams.get("sortBy") ?? "price";
     const sortOrder = request.nextUrl.searchParams.get("sortOrder") ?? "asc";
+
     const res = await api("/products", {
       params: {
         ...(search && { search }),
         page,
         perPage: 8,
-        ...(category && { category }),
+        ...(category && { category }), 
         sortBy,
         sortOrder,
       },

@@ -55,7 +55,7 @@ export default function ProductsGrid({ products }: ProductsGridInt) {
             >
               <div className="w-full h-70 relative">
                 <Image
-                  src={product.image}
+                  src={`/img/${product.name}.webp`}
                   alt={product.name}
                   fill
                   className="object-cover"
@@ -98,7 +98,6 @@ export default function ProductsGrid({ products }: ProductsGridInt) {
                   }`}
                 />
               </button>
-
               <button
                 aria-label={
                   productIsInCart ? "Remove from basket" : "Add to basket"
